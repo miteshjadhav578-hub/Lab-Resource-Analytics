@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduling Review | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+
+<main class="content">
+<header>
+<h1>Scheduling Review</h1>
+<span>Equipment requiring management attention</span>
+</header>
+
+<section class="cards">
+<article class="card">
+<h3>Instruments Analysed</h3>
+<p>{{ instrument_count }}</p>
+</article>
+<article class="card">
+<h3>Review Findings</h3>
+<p>{{ review_count }}</p>
+</article>
+</section>
+
+<section class="panel">
+<h2>Scheduling Review Findings</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Issue</th>
+<th>Evidence</th>
+<th>Recommended Action</th>
+</tr>
+</thead>
+<tbody>
+{% for item in reviews %}
+<tr>
+<td>{{ item.instrument }}</td>
+<td>{{ item.issue }}</td>
+<td>{{ item.evidence }}</td>
+<td>{{ item.recommendation }}</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="4">No scheduling review findings currently meet the defined thresholds.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="empty-state">
+Review Criteria: 3 or more cancellations; average duration mismatch above 25% across at least 3 linked bookings; or at least 2 hours of unplanned downtime. 
+</p>
+</section>
+</main>
+</body>
+</html>

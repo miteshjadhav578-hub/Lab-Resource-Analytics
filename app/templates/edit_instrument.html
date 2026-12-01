@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Edit Instrument</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+<main class="content"><header><h1>Edit Instrument</h1><a href="/instruments">Back</a></header>
+<section class="panel"><form class="instrument-form edit-form" method="POST">
+<input name="name" value="{{ instrument[1] }}" required>
+<input name="category" value="{{ instrument[2] }}" required>
+<select name="status"><option {% if instrument[3]=='Available' %}selected{% endif %}>Available</option><option {% if instrument[3]=='In Use' %}selected{% endif %}>In Use</option><option {% if instrument[3]=='Maintenance' %}selected{% endif %}>Maintenance</option></select>
+<button>Save Changes</button></form></section></main></body></html>

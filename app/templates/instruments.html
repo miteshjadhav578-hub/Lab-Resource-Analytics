@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruments | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+<main class="content"><header><h1>Instruments</h1><span>Manage laboratory equipment</span></header>
+<section class="panel"><h2>Add Instrument</h2>
+<form class="instrument-form" action="/instruments/add" method="POST">
+<input name="name" placeholder="Instrument name" required maxlength="120">
+<input name="category" placeholder="Category" required maxlength="100">
+<select name="status"><option>Available</option><option>In Use</option><option>Maintenance</option></select>
+<button type="submit">Add Instrument</button></form></section>
+<section class="panel"><h2>Instrument Records ({{ instruments|length }})</h2>
+{% if instruments %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Instrument</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for item in instruments %}<tr><td>{{ item[0] }}</td><td>{{ item[1] }}</td><td>{{ item[2] }}</td><td>{{ item[3] }}</td>
+<td class="actions"><a class="edit-link" href="/instruments/{{ item[0] }}/edit">Edit</a>
+<form method="POST" action="/instruments/{{ item[0] }}/delete" onsubmit="return confirm('Delete this instrument?')"><button class="delete-button">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty-state">No instruments added yet.</p>{% endif %}
+</section></main></body></html>

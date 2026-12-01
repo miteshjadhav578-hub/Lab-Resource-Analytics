@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Management | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+
+<main class="content">
+<header>
+<h1>Sample Management</h1>
+<span>Manage laboratory sample records</span>
+</header>
+
+<section class="panel">
+<h2>Add New Sample</h2>
+
+<form class="sample-form" method="POST" action="/samples">
+<div class="sample-fields">
+
+<div>
+<label>Sample Code</label>
+<input type="text" name="sample_code" placeholder="e.g. SMP-001" required>
+</div>
+
+<div>
+<label>Sample Name</label>
+<input type="text" name="sample_name" placeholder="Enter sample name" required>
+</div>
+
+<div>
+<label>Researcher</label>
+<input type="text" name="researcher" placeholder="Enter researcher name" required>
+</div>
+
+<div>
+<label>Received Date</label>
+<input type="date" name="received_date" required>
+</div>
+
+<div>
+<label>Status</label>
+<select name="status" required>
+<option value="Pending">Pending</option>
+<option value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+</select>
+</div>
+
+</div>
+
+<button type="submit" style="margin-top:18px;">Add Sample</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Sample Records</h2>
+<div class="record-filters" data-table="samples-filter-table" data-instrument-col="-1" data-type-col="5" data-page="samples">
+
+<label>Sample Status: <select class="type-filter"><option value="">All Types</option><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></label>
+</div>
+<div class="table-wrap">
+<table id="samples-filter-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Sample Code</th>
+<th>Sample Name</th>
+<th>Researcher</th>
+<th>Received Date</th>
+<th>Status</th><th>Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for sample in samples %}
+<tr>
+<td>{{ sample[0] }}</td>
+<td>{{ sample[1] }}</td>
+<td>{{ sample[2] }}</td>
+<td>{{ sample[3] }}</td>
+<td>{{ sample[4] }}</td>
+<td>{{ sample[5] }}</td>
+<td>
+<a class="edit-link" href="{{ url_for('main.edit_sample', sample_id=sample[0]) }}">Edit</a>
+<form method="POST" action="{{ url_for('main.delete_sample', sample_id=sample[0]) }}" style="display:inline;" onsubmit="return confirm('Delete this sample?');">
+<button class="delete-button" type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="7">No sample records available.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<style>
+.record-filters {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    padding:14px;
+    background:#191d24;
+    border:1px solid #303744;
+    border-radius:10px;
+}
+.record-filters label {
+    color:#b9c5d5;
+    font-weight:600;
+}
+.record-filters select {
+    min-width:180px;
+    padding:10px 14px;
+    background:#090c11;
+    color:#eee;
+    border:1px solid #394352;
+    border-radius:8px;
+}
+</style>
+<script>
+document.querySelectorAll(".record-filters").forEach(bar => {
+    const table = document.getElementById(bar.dataset.table);
+    if (!table) return;
+
+    const rows = [...table.querySelectorAll("tbody tr")];
+    const instrumentSelect = bar.querySelector(".instrument-filter");
+    const typeSelect = bar.querySelector(".type-filter");
+    const instrumentCol = Number(bar.dataset.instrumentCol);
+    const typeCol = Number(bar.dataset.typeCol);
+    const page = bar.dataset.page;
+
+    // Populate instrument dropdown from table records
+    if (instrumentSelect && instrumentCol >= 0) {
+        const names = [...new Set(rows.map(row =>
+            row.cells[instrumentCol]?.textContent.trim()
+        ).filter(Boolean))].sort();
+
+        names.forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            instrumentSelect.appendChild(option);
+        });
+    }
+
+    function applyFilters() {
+        rows.forEach(row => {
+            const instrument = instrumentCol >= 0
+                ? row.cells[instrumentCol]?.textContent.trim() || ""
+                : "";
+
+            let type = row.cells[typeCol]?.textContent.trim() || "";
+
+            if (page === "usage") {
+                type = (!type || type.toLowerCase() === "unplanned")
+                    ? "Unplanned"
+                    : "Planned";
+            }
+
+            const instrumentMatch = !instrumentSelect ||
+                !instrumentSelect.value ||
+                instrument === instrumentSelect.value;
+
+            const typeMatch = !typeSelect ||
+                !typeSelect.value ||
+                type === typeSelect.value;
+
+            row.style.display = instrumentMatch && typeMatch ? "" : "none";
+        });
+    }
+
+    instrumentSelect?.addEventListener("change", applyFilters);
+    typeSelect?.addEventListener("change", applyFilters);
+});
+</script>
+</body>
+</html>
+

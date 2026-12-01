@@ -1,0 +1,5 @@
+Flask
+pg8000
+pandas
+python-dotenv
+gunicorn

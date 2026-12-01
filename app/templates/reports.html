@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics & Reports | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+
+<main class="content">
+<header>
+<h1>Analytics & Reports</h1>
+<span>Resource utilization overview</span>
+</header>
+
+<div style="margin:20px 0;">
+<a href="/reports/export"
+style="display:inline-block;padding:12px 20px;background:#2563eb;color:white;text-decoration:none;border-radius:6px;font-weight:600;">
+Download CSV Report
+</a>
+</div>
+
+
+<section class="cards">
+<article class="card"><h3>Booked Hours</h3><p>{{ booked_hours }}</p></article>
+<article class="card"><h3>Actual Usage Hours</h3><p>{{ actual_hours }}</p></article>
+<article class="card"><h3>Unused Booked Hours</h3><p>{{ unused_booked }}</p></article>
+<article class="card"><h3>Total Downtime Hours</h3><p>{{ downtime_hours }}</p></article>
+<article class="card"><h3>Operating Hours</h3><p>{{ scheduled_hours }}</p></article>
+<article class="card"><h3>Utilization Rate</h3><p>{{ utilization_rate }}%</p></article>
+</section>
+
+<section class="panel">
+<h2>Instrument Usage Comparison</h2>
+<div style="height:320px;position:relative;">
+<canvas id="usageChart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>Booking Cancellation Analysis</h2>
+<p>Total cancellations: <strong>{{ cancellations }}</strong></p>
+<p>Cancellation rate: <strong>{{ cancellation_rate }}%</strong></p>
+<div style="height:280px;max-width:420px;position:relative;margin:auto;">
+<canvas id="cancellationChart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>Downtime Analysis</h2>
+<p>Planned downtime: <strong>{{ planned_downtime }} hours</strong></p>
+<p>Unplanned downtime: <strong>{{ unplanned_downtime }} hours</strong></p>
+<div style="height:280px;max-width:420px;position:relative;margin:auto;">
+<canvas id="downtimeChart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>Instrument Usage Details</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Instrument</th><th>Booked Hours</th><th>Actual Hours</th><th>Utilization</th></tr>
+</thead>
+<tbody>
+{% for row in instrument_rows %}
+<tr>
+<td>{{ row[0] }}</td>
+<td>{{ "%.2f"|format(row[1]) }}</td>
+<td>{{ "%.2f"|format(row[2]) }}</td>
+<td>{{ "%.2f"|format(row[3]) }}%</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No instrument records available.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+</section>
+</main>
+
+<script>
+const labels = {{ chart_labels | tojson }};
+const booked = {{ chart_booked | tojson }};
+const actual = {{ chart_actual | tojson }};
+
+Chart.defaults.color = '#cccccc';
+Chart.defaults.font.family = 'Arial';
+
+new Chart(document.getElementById('usageChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Booked Hours',
+                data: booked,
+                backgroundColor: '#2563eb',
+                borderRadius: 5
+            },
+            {
+                label: 'Actual Usage Hours',
+                data: actual,
+                backgroundColor: '#06b6d4',
+                borderRadius: 5
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Hours' } }
+        }
+    }
+});
+
+new Chart(document.getElementById('cancellationChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Cancelled', 'Not Cancelled'],
+        datasets: [{
+            data: [{{ cancellations }}, {{ other_bookings }}],
+            backgroundColor: ['#ef4444', '#2563eb'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+new Chart(document.getElementById('downtimeChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Planned Downtime', 'Unplanned Downtime'],
+        datasets: [{
+            data: [{{ planned_downtime }}, {{ unplanned_downtime }}],
+            backgroundColor: ['#2563eb', '#f59e0b'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+</body>
+</html>

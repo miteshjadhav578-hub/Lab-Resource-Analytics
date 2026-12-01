@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratory Resource Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+
+<main class="content">
+<header>
+<h1>Laboratory Dashboard</h1>
+<span>Resource Analytics System</span>
+</header>
+
+<section class="cards">
+<article class="card"><h3>Total Instruments</h3><p>{{ instrument_count }}</p></article>
+<article class="card"><h3>Total Bookings</h3><p>{{ booking_count }}</p></article>
+<article class="card"><h3>Usage Logs</h3><p>{{ usage_count }}</p></article>
+<article class="card"><h3>Maintenance Records</h3><p>{{ maintenance_count }}</p></article>
+</section>
+
+<section class="panel">
+<h2>Booking Status Overview</h2>
+<div style="height:300px;max-width:500px;position:relative;margin:auto;">
+<canvas id="bookingChart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>Actual Usage by Instrument</h2>
+<div style="height:320px;position:relative;">
+<canvas id="instrumentChart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>System Overview</h2>
+<p>Your laboratory resource analytics system is connected to the PostgreSQL database.</p>
+<p>Use the navigation menu to manage instruments, bookings, usage logs and maintenance records.</p>
+</section>
+</main>
+
+<script>
+Chart.defaults.color = '#cccccc';
+Chart.defaults.font.family = 'Arial';
+
+new Chart(document.getElementById('bookingChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ booking_labels | tojson }},
+        datasets: [{
+            data: {{ booking_values | tojson }},
+            backgroundColor: ['#2563eb', '#06b6d4', '#ef4444', '#f59e0b'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+new Chart(document.getElementById('instrumentChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ usage_labels | tojson }},
+        datasets: [{
+            label: 'Actual Usage Hours',
+            data: {{ usage_values | tojson }},
+            backgroundColor: '#2563eb',
+            borderRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Hours' }
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>

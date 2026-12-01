@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage Logs | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+<main class="content">
+<header><h1>Actual Usage Logs</h1><span>Record real instrument usage</span></header>
+<section class="panel">
+<h2>Add Usage Record</h2>
+{% if instruments %}
+<form class="usage-form" method="POST">
+<select name="instrument_id" required>
+<option value="">Select instrument</option>
+{% for item in instruments %}
+<option value="{{ item[0] }}">{{ item[1] }}</option>
+{% endfor %}
+</select>
+<select name="booking_id">
+<option value="">Unplanned / No booking</option>
+{% for item in bookings %}
+<option value="{{ item[0] }}">{{ item[1] }} ({{ item[2] }})</option>
+{% endfor %}
+</select>
+<select name="sample_id">
+<option value="">No sample linked</option>
+{% for sample in samples %}
+<option value="{{ sample[0] }}">{{ sample[1] }} - {{ sample[2] }}</option>
+{% endfor %}
+</select>
+<label>Actual start<input type="datetime-local" name="actual_start" required></label>
+<label>Actual end (optional)<input type="datetime-local" name="actual_end"></label>
+<button type="submit">Save Usage</button>
+</form>
+{% else %}
+<p class="empty-state">Add an instrument before recording usage.</p>
+{% endif %}
+</section>
+<section class="panel">
+<h2>Usage Records ({{ records|length }})</h2>
+{% if records %}
+<div class="record-filters" data-table="usage-filter-table" data-instrument-col="1" data-type-col="2" data-page="usage">
+<label>Instrument: <select class="instrument-filter"><option value="">All Instruments</option></select></label>
+<label>Usage Type: <select class="type-filter"><option value="">All Types</option><option value="Planned">Planned</option><option value="Unplanned">Unplanned</option></select></label>
+</div>
+<div class="table-wrap"><table id="usage-filter-table">
+<thead><tr><th>ID</th><th>Instrument</th><th>Booking ID</th><th>Actual Start</th><th>Actual End</th><th>Sample Code</th><th>Status</th></tr></thead>
+<tbody>
+{% for item in records %}
+<tr>
+<td>{{ item[0] }}</td><td>{{ item[1] }}</td>
+<td>{{ item[2] if item[2] else 'Unplanned' }}</td>
+<td>{{ item[3].strftime('%d-%m-%Y %H:%M') }}</td>
+<td>{{ item[4].strftime('%d-%m-%Y %H:%M') if item[4] else 'In progress' }}</td>
+<td>{{ item[5] if item[5] else 'Not linked' }}</td>
+<td>{{ 'Completed' if item[4] else 'In progress' }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<p class="empty-state">No usage records available.</p>
+{% endif %}
+</section>
+</main>
+<style>
+.record-filters {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    padding:14px;
+    background:#191d24;
+    border:1px solid #303744;
+    border-radius:10px;
+}
+.record-filters label {
+    color:#b9c5d5;
+    font-weight:600;
+}
+.record-filters select {
+    min-width:180px;
+    padding:10px 14px;
+    background:#090c11;
+    color:#eee;
+    border:1px solid #394352;
+    border-radius:8px;
+}
+</style>
+<script>
+document.querySelectorAll(".record-filters").forEach(bar => {
+    const table = document.getElementById(bar.dataset.table);
+    if (!table) return;
+
+    const rows = [...table.querySelectorAll("tbody tr")];
+    const instrumentSelect = bar.querySelector(".instrument-filter");
+    const typeSelect = bar.querySelector(".type-filter");
+    const instrumentCol = Number(bar.dataset.instrumentCol);
+    const typeCol = Number(bar.dataset.typeCol);
+    const page = bar.dataset.page;
+
+    // Populate instrument dropdown from table records
+    if (instrumentSelect && instrumentCol >= 0) {
+        const names = [...new Set(rows.map(row =>
+            row.cells[instrumentCol]?.textContent.trim()
+        ).filter(Boolean))].sort();
+
+        names.forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            instrumentSelect.appendChild(option);
+        });
+    }
+
+    function applyFilters() {
+        rows.forEach(row => {
+            const instrument = instrumentCol >= 0
+                ? row.cells[instrumentCol]?.textContent.trim() || ""
+                : "";
+
+            let type = row.cells[typeCol]?.textContent.trim() || "";
+
+            if (page === "usage") {
+                type = (!type || type.toLowerCase() === "unplanned")
+                    ? "Unplanned"
+                    : "Planned";
+            }
+
+            const instrumentMatch = !instrumentSelect ||
+                !instrumentSelect.value ||
+                instrument === instrumentSelect.value;
+
+            const typeMatch = !typeSelect ||
+                !typeSelect.value ||
+                type === typeSelect.value;
+
+            row.style.display = instrumentMatch && typeMatch ? "" : "none";
+        });
+    }
+
+    instrumentSelect?.addEventListener("change", applyFilters);
+    typeSelect?.addEventListener("change", applyFilters);
+});
+</script>
+</body>
+</html>
+
+
+

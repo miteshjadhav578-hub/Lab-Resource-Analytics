@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Sample | Lab Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+<h2>Lab Analytics</h2>
+<a class="{{ 'active' if request.path == '/' else '' }}" href="/">Dashboard</a>
+<a class="{{ 'active' if request.path.startswith('/instruments') else '' }}" href="/instruments">Instruments</a>
+<a class="{{ 'active' if request.path.startswith('/bookings') else '' }}" href="/bookings">Bookings</a>
+<a class="{{ 'active' if request.path.startswith('/usage-logs') else '' }}" href="/usage-logs">Usage Logs</a>
+<a class="{{ 'active' if request.path.startswith('/maintenance') else '' }}" href="/maintenance">Maintenance</a>
+<a class="{{ 'active' if request.path.startswith('/samples') else '' }}" href="/samples">Samples</a>
+<a class="{{ 'active' if request.path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+<a class="{{ 'active' if request.path.startswith('/scheduling-review') else '' }}" href="/scheduling-review">Scheduling Review</a>
+</aside>
+
+<main class="content">
+<header>
+<h1>Edit Sample</h1>
+<span>Update laboratory sample details</span>
+</header>
+
+<section class="panel">
+<h2>Edit Sample Details</h2>
+
+<form class="sample-form" method="POST">
+<div class="sample-edit-fields">
+
+<div>
+<label>Sample Code</label>
+<input type="text" name="sample_code" value="{{ sample[1] }}" required>
+</div>
+
+<div>
+<label>Sample Name</label>
+<input type="text" name="sample_name" value="{{ sample[2] }}" required>
+</div>
+
+<div>
+<label>Researcher</label>
+<input type="text" name="researcher" value="{{ sample[3] }}" required>
+</div>
+
+<div>
+<label>Received Date</label>
+<input type="date" name="received_date" value="{{ sample[4].isoformat() }}" required>
+</div>
+
+<div>
+<label>Status</label>
+<select name="status" required>
+<option value="Pending" {% if sample[5] == 'Pending' %}selected{% endif %}>Pending</option>
+<option value="In Progress" {% if sample[5] == 'In Progress' %}selected{% endif %}>In Progress</option>
+<option value="Completed" {% if sample[5] == 'Completed' %}selected{% endif %}>Completed</option>
+</select>
+</div>
+
+</div>
+
+<button class="sample-update-button" type="submit">Update Sample</button>
+<a href="/samples" style="margin-left:12px;">Cancel</a>
+</form>
+</section>
+</main>
+</body>
+</html>

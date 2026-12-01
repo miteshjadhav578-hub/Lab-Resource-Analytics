@@ -1,0 +1,289 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: #050505; color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+.sidebar {
+    position: fixed; width: 230px; height: 100vh;
+    background: #111318; padding: 28px 20px;
+    border-right: 1px solid #252a35;
+}
+.sidebar h2 { color: #60a5fa; font-size: 20px; margin-bottom: 35px; }
+.sidebar a {
+    display: block; color: #cbd5e1; text-decoration: none;
+    padding: 13px 12px; margin: 5px 0; border-radius: 6px;
+}
+.sidebar a:hover { background: #1d293b; color: #60a5fa; }
+.content { margin-left: 230px; padding: 35px; }
+header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 30px;
+}
+header h1 { font-size: 26px; }
+header span { color: #94a3b8; }
+.cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+.card, .panel {
+    background: #14171d; border: 1px solid #282e39;
+    border-radius: 9px; padding: 22px;
+}
+.card h3 { color: #9ca3af; font-size: 14px; font-weight: normal; }
+.card p { color: #60a5fa; font-size: 30px; font-weight: bold; margin-bottom: 0; }
+.panel { margin-top: 25px; }
+.panel p { color: #9ca3af; }
+@media (max-width: 900px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .sidebar { position: static; width: 100%; height: auto; }
+    .content { margin-left: 0; padding: 20px; }
+    .cards { grid-template-columns: 1fr; }
+    header { display: block; }
+}\n
+.instrument-form{display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:12px;align-items:center}
+.instrument-form input,.instrument-form select{padding:12px;background:#090b0f;color:#e5e7eb;border:1px solid #343b49;border-radius:6px;min-width:0}
+.instrument-form button,.delete-button{padding:11px 16px;color:white;background:#1769c2;border:0;border-radius:6px;cursor:pointer}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{padding:14px 12px;text-align:left;border-bottom:1px solid #292e38}
+th{color:#93a4ba;font-size:13px}td{color:#e5e7eb}
+.actions{display:flex;align-items:center;gap:14px}.actions form{margin:0}
+.edit-link{color:#60a5fa;text-decoration:none}.delete-button{background:#7f2933;padding:7px 11px}
+.empty-state{color:#9ca3af;padding:15px 0}.edit-form{max-width:850px}
+@media(max-width:850px){.instrument-form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.instrument-form{grid-template-columns:1fr}}
+
+.booking-form{display:grid;grid-template-columns:1.4fr 1.4fr 1fr 1fr auto;gap:12px;align-items:end}
+.booking-form input,.booking-form select{width:100%;padding:11px;background:#090b0f;color:#e5e7eb;border:1px solid #343b49;border-radius:6px}
+.booking-form label{color:#9ca3af;font-size:12px}
+.booking-form label input{display:block;margin-top:6px}
+.booking-form button{padding:12px 16px;background:#1769c2;color:white;border:0;border-radius:6px;cursor:pointer}
+@media(max-width:1000px){.booking-form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.booking-form{grid-template-columns:1fr}}
+
+.usage-form{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr auto;gap:12px;align-items:end}
+.usage-form input,.usage-form select{width:100%;padding:11px;background:#090b0f;color:#e5e7eb;border:1px solid #343b49;border-radius:6px}
+.usage-form label{color:#9ca3af;font-size:12px}
+.usage-form label input{display:block;margin-top:6px}
+.usage-form button{padding:12px 16px;background:#1769c2;color:white;border:0;border-radius:6px;cursor:pointer}
+@media(max-width:1000px){.usage-form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.usage-form{grid-template-columns:1fr}}
+
+.maintenance-form{display:grid;grid-template-columns:1fr 1.5fr 1.4fr 1fr 1fr auto;gap:12px;align-items:end}
+.maintenance-form input,.maintenance-form select{width:100%;padding:11px;background:#090b0f;color:#e5e7eb;border:1px solid #343b49;border-radius:6px}
+.maintenance-form label{color:#9ca3af;font-size:12px}
+.maintenance-form label input{display:block;margin-top:6px}
+.maintenance-form button{padding:12px 16px;background:#1769c2;color:white;border:0;border-radius:6px;cursor:pointer}
+@media(max-width:1100px){.maintenance-form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.maintenance-form{grid-template-columns:1fr}}
+
+
+/* Sample forms - matching instrument form design */
+.sample-form {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+.sample-form input,
+.sample-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #090b0f;
+    color: #e5e7eb;
+    border: 1px solid #343b49;
+    border-radius: 6px;
+}
+
+.sample-form label {
+    display: block;
+    color: #9ca3af;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.sample-form button {
+    padding: 12px 16px;
+    color: white;
+    background: #1769c2;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sample-form button:hover {
+    background: #1d4f91;
+}
+
+@media(max-width: 1000px) {\n    .sample-edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sample-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {\n    .sample-edit-fields { grid-template-columns: 1fr; }
+    .sample-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* FINAL SAMPLE PAGE LAYOUT */
+.sample-form {
+    display: block;
+}
+
+.sample-fields {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+.sample-fields label,
+.sample-edit-fields label {
+    display: block;
+    color: #9ca3af;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.sample-fields input,
+.sample-fields select,
+.sample-edit-fields input,
+.sample-edit-fields select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #090b0f;
+    color: #e5e7eb;
+    border: 1px solid #343b49;
+    border-radius: 6px;
+}
+
+.sample-form > button,
+.sample-update-button {
+    margin-top: 18px;
+    padding: 12px 16px;
+    color: white;
+    background: #1769c2;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sample-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    align-items: end;
+    max-width: 100%;
+}
+
+.sample-update-button {
+    min-width: 180px;
+}
+
+.sample-form .edit-link,
+.sample-form .delete-button {
+    display: inline-block;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.sample-form .edit-link {
+    color: #60a5fa;
+}
+
+.sample-form .delete-button {
+    color: white;
+    background: #7f2933;
+    border: 0;
+    cursor: pointer;
+}
+
+.sample-form td form {
+    display: inline;
+    margin: 0;
+}
+
+@media(max-width: 1000px) {
+    .sample-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .sample-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Native Calendar and Clock Pickers */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    color-scheme: dark;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(1);
+    opacity: 0.9;
+}
+
+
+/* Force native date and time controls */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+    color-scheme: dark !important;
+    cursor: pointer !important;
+    min-height: 42px;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    filter: invert(1) !important;
+    width: 18px;
+    height: 18px;
+}
+
+
+/* Make calendar and clock icons clearly visible */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-block !important;
+    filter: invert(72%) sepia(75%) saturate(1200%) hue-rotate(185deg) !important;
+    cursor: pointer !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin-left: 8px !important;
+}
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"] {
+    color-scheme: dark !important;
+    padding-right: 12px !important;
+}
